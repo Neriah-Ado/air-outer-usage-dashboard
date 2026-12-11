@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; connect-src https://co.air-outer.com; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="本机运行的 Air Outer 额度查询面板，API Key 仅保存在本地浏览器。">
+  <meta name="referrer" content="no-referrer">
+  <title>Air Outer · 额度控制台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%237c5cff'/%3E%3Cpath d='M17 43V21h8l14 14V21h8v22h-8L25 29v14z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主导航">
+      <a class="brand" href="#overview" aria-label="Air Outer 额度控制台">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-copy"><strong>Air Outer</strong><small>Usage Console</small></span>
+      </a>
+
+      <nav class="nav-list">
+        <a class="nav-item active" href="#overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+          <span>额度概览</span>
+        </a>
+        <button class="nav-item" id="navConnect" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3m-6 0 3 3"/></svg>
+          <span>连接设置</span>
+        </button>
+        <a class="nav-item" href="#privacy">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.8 8.3 7 10 4.2-1.7 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>隐私说明</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-security">
+        <span class="security-dot" aria-hidden="true"></span>
+        <div><strong>本地安全模式</strong><small>Key 不进入 Step Code</small></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="mobile-bar">
+        <a class="brand compact" href="#overview">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          <span class="brand-copy"><strong>Air Outer</strong><small>Usage Console</small></span>
+        </a>
+        <button class="icon-button" id="mobileThemeToggle" type="button" aria-label="切换主题">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg>
+        </button>
+      </header>
+
+      <section class="page-heading" id="overview">
+        <div>
+          <p class="eyebrow">QUOTA OVERVIEW</p>
+          <h1>额度概览</h1>
+          <p class="subtitle">查看当前周期余额、使用比例与本次会话变化。所有查询都在本机浏览器直接完成。</p>
+        </div>
+        <div class="heading-actions">
+          <label class="switch-label" for="autoRefresh">
+            <input id="autoRefresh" type="checkbox">
+            <span class="switch-track" aria-hidden="true"></span>
+            <span>自动刷新</span>
+          </label>
+          <button id="refreshButton" class="secondary-button" type="button" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.6-2L20 8M4 16l2.3 2A7 7 0 0 0 18 16"/></svg>
+            <span>刷新</span>
+          </button>
+          <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="切换主题" title="切换主题">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="connection-card" id="connectionCard" aria-labelledby="connectionTitle">
+        <button class="connection-summary" id="toggleConnection" type="button" aria-expanded="true" aria-controls="connectionBody">
+          <span class="connection-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3m-6 0 3 3"/></svg>
+          </span>
+          <span class="connection-copy">
+            <strong id="connectionTitle">连接额度账户</strong>
+            <small id="connectionStatus">尚未连接</small>
+          </span>
+          <span class="storage-badge" id="keyStorageBadge">仅本次会话</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+
+        <div class="connection-body" id="connectionBody">
+          <form id="queryForm" novalidate>
+            <label class="field-label" for="apiKey">API Key</label>
+            <div class="key-row">
+              <div class="input-wrap">
+                <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8m-3 3 3 3m-6 0 3 3"/></svg>
+                <input id="apiKey" name="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="输入你的专属 API Key" aria-describedby="keyHelp">
+                <button id="toggleKey" class="reveal-button" type="button" aria-label="显示 API Key" aria-pressed="false">显示</button>
+              </div>
+              <button id="queryButton" class="primary-button" type="submit">
+                <span class="button-label">查询额度</span>
+                <svg class="button-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+              </button>
+            </div>
+            <div class="form-meta">
+              <label class="remember-label">
+                <input id="rememberKey" type="checkbox">
+                <span>在此设备记住 Key</span>
+              </label>
+              <span class="shortcut-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+              <button id="clearKey" class="text-button" type="button">清除本地 Key</button>
+            </div>
+            <p id="keyHelp" class="help-text">Key 仅保存在当前浏览器。取消勾选后，关闭页面即清除；不会发送给 Step Code，仅直连官方额度接口。</p>
+            <p id="formError" class="inline-error" role="alert" hidden></p>
+          </form>
+        </div>
+      </section>
+
+      <div id="refreshError" class="alert-banner" role="alert" hidden></div>
+
+      <section class="results" aria-labelledby="resultsTitle" aria-live="polite">
+        <div class="results-heading">
+          <div>
+            <p class="step-label">CURRENT PERIOD</p>
+            <h2 id="resultsTitle">当前周期</h2>
+          </div>
+          <span class="endpoint-badge" title="查询请求直接发送到该接口">co.air-outer.com</span>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-visual" aria-hidden="true">
+            <span class="empty-ring"></span>
+            <span class="empty-core"></span>
+          </div>
+          <h3>等待连接额度账户</h3>
+          <p>输入 API Key 后即可查看余额、使用比例和周期信息。</p>
+          <button id="emptyConnectButton" class="secondary-button" type="button">填写 API Key</button>
+        </div>
+
+        <div id="loadingState" class="loading-state" hidden>
+          <div class="skeleton skeleton-hero"></div>
+          <div class="skeleton-grid">
+            <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+          </div>
+          <p>正在安全查询额度…</p>
+        </div>
+
+        <div id="errorState" class="error-state" hidden>
+          <span class="error-icon" aria-hidden="true">!</span>
+          <h3>暂时无法获取额度</h3>
+          <p id="errorMessage">请稍后重试。</p>
+          <button id="retryButton" class="secondary-button" type="button">重新查询</button>
+        </div>
+
+        <div id="dashboardState" class="dashboard-state" hidden>
+          <div class="hero-grid">
+            <article class="balance-card">
+              <div class="card-topline">
+                <span>剩余可用额度</span>
+                <span id="statusBadge" class="status-badge">正常</span>
+              </div>
+              <div class="balance-main">
+                <div class="gauge" id="gauge">
+                  <svg viewBox="0 0 120 120" role="img" aria-labelledby="gaugeTitle">
+                    <title id="gaugeTitle">额度使用比例</title>
+                    <circle class="gauge-track" cx="60" cy="60" r="52"></circle>
+                    <circle class="gauge-progress" id="gaugeProgress" cx="60" cy="60" r="52"></circle>
+                  </svg>
+                  <div class="gauge-center"><strong id="gaugePercent">0%</strong><small>已使用</small></div>
+                </div>
+                <div class="balance-copy">
+                  <div class="balance-value"><span id="remainingValue">—</span><small id="currencyValue">—</small></div>
+                  <p id="balanceHint">额度状态正常</p>
+                  <div class="balance-legend">
+                    <span><i class="legend-dot used"></i>已使用 <strong id="usedLegend">—</strong></span>
+                    <span><i class="legend-dot left"></i>剩余 <strong id="remainingLegend">—</strong></span>
+                  </div>
+                </div>
+              </div>
+              <div class="segmented-bar" aria-hidden="true"><span id="usedSegment"></span><span id="remainingSegment"></span></div>
+              <div class="progress-caption"><span id="usedPercent">已使用 0%</span><span id="periodValue">—</span></div>
+            </article>
+
+            <article class="summary-card">
+              <div class="card-topline"><span>本期额度</span><span class="mini-label">SUMMARY</span></div>
+              <div class="summary-row"><span>总额度</span><strong id="totalValue">—</strong><small id="totalCurrency">—</small></div>
+              <div class="summary-row"><span>已使用</span><strong id="usedValue">—</strong><small id="usedCurrency">—</small></div>
+              <div class="summary-row accent"><span>剩余额度</span><strong id="remainingMetric">—</strong><small id="remainingCurrency">—</small></div>
+              <div class="summary-footer">
+                <span>剩余比例</span>
+                <strong id="remainingRatio">—</strong>
+              </div>
+            </article>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span class="metric-icon violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3"/></svg></span>
+              <span class="metric-label">已使用额度</span>
+              <strong id="usedMetric">—</strong>
+              <small id="usedMetricCurrency">—</small>
+            </article>
+            <article class="metric-card">
+              <span class="metric-icon cyan" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.6-2L20 8M4 16l2.3 2A7 7 0 0 0 18 16"/></svg></span>
+              <span class="metric-label">查询次数</span>
+              <strong id="queryCount">0</strong>
+              <small>本次会话</small>
+            </article>
+            <article class="metric-card">
+              <span class="metric-icon green" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18"/></svg></span>
+              <span class="metric-label">统计周期</span>
+              <strong id="periodMetric" class="period-metric">—</strong>
+              <small>period_key</small>
+            </article>
+          </div>
+
+          <div class="lower-grid">
+            <article class="trend-card">
+              <div class="card-topline">
+                <div><span>余额趋势</span><small class="card-subtitle">来自本次会话的本地查询记录</small></div>
+                <span id="trendDelta" class="trend-delta">—</span>
+              </div>
+              <div id="trendChart" class="trend-chart"></div>
+              <p id="trendHint" class="trend-hint">完成两次查询后显示趋势。</p>
+            </article>
+
+            <article class="details-card">
+              <div class="card-topline"><span>连接详情</span><span class="mini-label">DETAILS</span></div>
+              <dl>
+                <div><dt>最近更新</dt><dd id="updatedAt">—</dd></div>
+                <div><dt>数据来源</dt><dd>官方用量接口</dd></div>
+                <div><dt>连接方式</dt><dd>浏览器直连</dd></div>
+                <div><dt>Key 存储</dt><dd id="storageDetail">仅本次会话</dd></div>
+              </dl>
+            </article>
+          </div>
+
+          <details class="rawbox">
+            <summary><span>查看接口摘要</span><small>不含 API Key 与请求头</small></summary>
+            <pre id="rawPre">尚未查询。</pre>
+          </details>
+        </div>
+      </section>
+
+      <footer id="privacy">
+        <span>Air Outer Usage Dashboard · v1.1.2</span>
+        <span class="footer-privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Key 仅保存在本机浏览器</span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

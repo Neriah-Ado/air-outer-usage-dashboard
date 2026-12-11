@@ -1,0 +1,21 @@
+{
+  "id": "air-outer-usage-dashboard",
+  "name": "Air Outer 额度查询面板",
+  "description": "在本机浏览器打开优雅的额度查询面板；API Key 仅由网页保存于本地，不进入 Step Code 对话、MCP 工具或云端存储；查询仅直连官方额度接口。",
+  "version": "1.1.2",
+  "commands": [
+    "commands/usage-dashboard.md"
+  ],
+  "mcpServers": {
+    "air-outer-usage-dashboard": {
+      "command": "node",
+      "args": [
+        "server/index.mjs"
+      ],
+      "cwd": "."
+    }
+  },
+  "provision": {
+    "command": "node"
+  }
+}
